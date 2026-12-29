@@ -6,6 +6,8 @@ import Image from "next/image";
 import { useCart, type CartItem } from "@/lib/cart-context";
 import { groupCartItems } from "@/lib/cart-groups";
 import { SHIPPING_INFO } from "@/lib/constants";
+import { discountAmount } from "@/lib/discount";
+import { useDiscount } from "@/components/storefront/DiscountProvider";
 import {
   HiOutlineMinus,
   HiOutlinePlus,
@@ -97,8 +99,12 @@ function VariantPill({
 
 export default function CartPage() {
   const { items, removeItem, updateQuantity, subtotal } = useCart();
+  const discount = useDiscount();
   const groups = useMemo(() => groupCartItems(items), [items]);
   const hasPreorder = items.some((item) => item.isPreorder);
+
+  const off = discount ? discountAmount(subtotal, discount.percent) : 0;
+  const payable = subtotal - off;
 
   if (items.length === 0) {
     return (
@@ -191,9 +197,25 @@ export default function CartPage() {
         })}
       </ul>
 
-      <div className="mt-6 flex justify-between text-base md:text-lg">
-        <span className="text-navy-700">Subtotal</span>
-        <span className="text-navy-900 font-medium">GH₵{subtotal.toFixed(2)}</span>
+      <div className="mt-6 space-y-1.5">
+        <div className="flex justify-between text-base md:text-lg">
+          <span className="text-navy-700">Subtotal</span>
+          <span className="text-navy-900 font-medium">GH₵{subtotal.toFixed(2)}</span>
+        </div>
+
+        {discount && off > 0 && (
+          <>
+            <div className="flex justify-between text-sm text-emerald-700">
+              <span>Discount ({discount.percent}%)</span>
+              <span>−GH₵{off.toFixed(2)}</span>
+            </div>
+            <div className="flex justify-between text-base md:text-lg">
+              <span className="text-navy-700">Total</span>
+              <span className="text-navy-900 font-medium">GH₵{payable.toFixed(2)}</span>
+            </div>
+            <p className="text-xs text-navy-400">The discount applies to your items. Delivery, if any, is added at checkout.</p>
+          </>
+        )}
       </div>
 
       {hasPreorder && (
@@ -212,7 +234,7 @@ export default function CartPage() {
           href="/checkout"
           className="block text-center bg-navy-800 text-white py-3 rounded text-sm font-medium"
         >
-          Checkout · GH₵{subtotal.toFixed(2)}
+          Checkout · GH₵{payable.toFixed(2)}
         </Link>
       </div>
     </div>
