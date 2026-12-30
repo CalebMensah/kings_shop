@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import Image from "next/image";
 import { HiOutlineCheckCircle, HiOutlineClock } from "react-icons/hi";
@@ -8,6 +10,8 @@ import {
   type SpecImageSource,
   type VariantPriceSource,
 } from "@/lib/specs";
+import { discountedPrice } from "@/lib/discount";
+import { useDiscount } from "@/components/storefront/DiscountProvider";
 
 type Product = {
   slug: string;
@@ -21,10 +25,17 @@ type Product = {
 };
 
 export function ProductCard({ product }: { product: Product }) {
+  const discount = useDiscount();
+  const percent = discount?.percent ?? 0;
+  const onSale = percent > 0;
+
   const productImage = [...(product.product_images ?? [])].sort((a, b) => a.sort_order - b.sort_order)[0];
   const displayImage = productImage?.image_url ?? firstSpecImage(product.product_specs);
   const { min, hasRange } = priceRange(product.price, product.product_variants);
   const inStock = hasStock(product);
+
+  const regular = Number(min);
+  const sale = onSale ? discountedPrice(regular, percent) : regular;
 
   return (
     <Link href={`/product/${product.slug}`} className="group block">
@@ -54,9 +65,14 @@ export function ProductCard({ product }: { product: Product }) {
       </div>
       <div className="mt-2">
         <p className="text-sm text-navy-900 leading-snug">{product.name}</p>
-        <p className="text-sm text-navy-500 mt-0.5">
-          {hasRange && <span className="text-xs text-navy-400 mr-1">from</span>}
-          GH₵{min}
+        <p className="mt-0.5 flex flex-wrap items-baseline gap-x-1.5 text-sm text-navy-500">
+          {hasRange && <span className="text-xs text-navy-400">from</span>}
+          <span className={onSale ? "font-medium text-navy-900" : undefined}>GH₵{sale}</span>
+          {onSale && (
+            <del className="text-xs text-navy-400">
+              <span className="sr-only">Original price </span>GH₵{regular}
+            </del>
+          )}
         </p>
       </div>
     </Link>
