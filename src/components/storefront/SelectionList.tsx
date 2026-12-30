@@ -5,6 +5,7 @@ export type SelectionRow = {
   key: string;
   label: string;
   price: number;
+  originalPrice?: number; // shown struck through next to the price during a promotion
   image: string | null;
   note?: string;
   inCart: number;
@@ -39,7 +40,14 @@ export function SelectionList({
             <div className="min-w-0 flex-1">
               <p className="text-sm text-navy-800 break-words">{row.label}</p>
               <p className="text-xs text-navy-400">
-                GH₵{row.price.toFixed(2)}
+                <span className={row.originalPrice !== undefined ? "font-medium text-navy-700" : undefined}>
+                  GH₵{row.price.toFixed(2)}
+                </span>
+                {row.originalPrice !== undefined && (
+                  <del className="ml-1.5">
+                    <span className="sr-only">Original price </span>GH₵{row.originalPrice.toFixed(2)}
+                  </del>
+                )}
                 {row.note ? ` · ${row.note}` : ""}
                 {row.inCart > 0 ? ` · ${row.inCart} already in cart` : ""}
                 {skipped ? " · not included" : ""}
