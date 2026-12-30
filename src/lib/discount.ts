@@ -27,3 +27,9 @@ export function discountAmount(subtotal: number, percent: number): number {
   const pesewas = Math.round(subtotal * 100);
   return Math.round((pesewas * percent) / 100) / 100;
 }
+
+/** A price after the discount, rounded to the pesewa */
+export function discountedPrice(price: number, percent: number): number {
+  const pesewas = Math.round(price * 100);
+  return (pesewas - Math.round((pesewas * percent) / 100)) / 100;
+}
